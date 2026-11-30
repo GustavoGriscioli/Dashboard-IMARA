@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMARA ESG • Estratégia, Materialidade e Indicadores (Caso Braskem &amp; ProVerde)</title>
+  <meta
+    name="description"
+    content="Dashboard interativo de Estratégia ESG, Matriz de Materialidade e Indicadores Operacionais e Financeiros com comparativo Antes vs. Pós Solução."
+  />
+
+  <!-- Fontes Corporativas (Google Fonts: Inter & JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Chart.js e Lucide Icons via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho Principal -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand-block">
+          <div class="brand-badge" aria-hidden="true">
+            <i data-lucide="leaf"></i>
+          </div>
+          <div class="brand-text">
+            <div class="brand-eyebrow">
+              <span class="pill-tag">IMARA • Caso Braskem &amp; Referência ProVerde</span>
+              <span class="status-dot" id="dataSourceBadge">Base Embarcada (12 Temas • Antes/Pós)</span>
+            </div>
+            <h1>Estratégia ESG, Materialidade e Indicadores</h1>
+            <p class="brand-subtitle">
+              Comparativo explícito entre cenário de vulnerabilidade/passivo (<strong>Antes</strong>) e governança/mitigação (<strong>Pós Solução</strong>)
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="upload-group">
+            <input
+              type="file"
+              id="fileUploadInput"
+              accept=".csv,.json,text/csv,application/json"
+              hidden
+              aria-label="Importar arquivo CSV ou JSON"
+            />
+            <button
+              type="button"
+              id="btnUploadData"
+              class="btn btn-primary"
+              title="Carregar arquivo CSV ou JSON local seguindo o schema do painel"
+            >
+              <i data-lucide="upload"></i>
+              <span>Importar CSV / JSON</span>
+            </button>
+            <button
+              type="button"
+              id="btnRestoreDefault"
+              class="btn btn-ghost hidden"
+              title="Restaurar base de dados inicial embarcada"
+            >
+              <i data-lucide="rotate-ccw"></i>
+              <span>Restaurar Base</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="themeToggle"
+            class="btn btn-theme"
+            aria-label="Alternar entre Dark Mode e Light Mode"
+            aria-pressed="true"
+          >
+            <i data-lucide="sun" class="icon-sun"></i>
+            <i data-lucide="moon" class="icon-moon"></i>
+            <span id="themeToggleLabel">Light Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Notificação de Upload / Status -->
+      <div id="feedbackBanner" class="feedback-banner hidden" role="status" aria-live="polite">
+        <div class="feedback-content">
+          <i data-lucide="check-circle-2" id="feedbackIcon"></i>
+          <span id="feedbackMessage"></span>
+        </div>
+        <button type="button" id="closeFeedback" class="feedback-close" aria-label="Fechar aviso">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navegação Principal por Abas -->
+    <nav class="tabs-bar" aria-label="Seções do dashboard">
+      <div class="tabs-list" role="tablist">
+        <button
+          type="button"
+          id="tabBtnPainel"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelPainel"
+          data-tab="painel"
+        >
+          <i data-lucide="bar-chart-3"></i>
+          <span>Painel de KPIs e Gráficos</span>
+        </button>
+        <button
+          type="button"
+          id="tabBtnGuia"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelGuia"
+          data-tab="guia"
+        >
+          <i data-lucide="book-open-check"></i>
+          <span>Guia de Indicadores e Funções</span>
+        </button>
+      </div>
+
+      <div class="palette-strip" title="Paleta corporativa integrada aos modos Dark e Light">
+        <span class="palette-label">Paleta ESG:</span>
+        <span class="swatch" style="background:#17513a" title="#17513a"></span>
+        <span class="swatch" style="background:#9ba063" title="#9ba063"></span>
+        <span class="swatch" style="background:#eedb98" title="#eedb98"></span>
+        <span class="swatch" style="background:#bfaa85" title="#bfaa85"></span>
+        <span class="swatch" style="background:#5d463c" title="#5d463c"></span>
+      </div>
+    </nav>
+
+    <main class="dashboard-main">
+      <!-- ABA 1: Painel de KPIs e Gráficos -->
+      <div id="panelPainel" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnPainel">
+        <!-- Barra de Filtros Interativos -->
+        <section class="filters-section" aria-label="Filtros interativos do dashboard">
+          <div class="filters-card">
+            <div class="filters-header">
+              <div class="filters-title">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>Filtros Analíticos em Tempo Real</span>
+              </div>
+              <div class="filters-meta">
+                <span id="activeRecordsCounter" class="records-pill">24 registros ativos</span>
+                <button type="button" id="btnResetFilters" class="btn-link">
+                  <i data-lucide="filter-x"></i>
+                  <span>Limpar filtros</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="filters-grid">
+              <div class="filter-field">
+                <label for="filterCenario">
+                  <i data-lucide="git-compare"></i>
+                  Cenário
+                </label>
+                <select id="filterCenario">
+                  <option value="Comparativo">Comparativo (Antes &amp; Pós)</option>
+                  <option value="Antes">Antes (Vulnerabilidade / Passivo)</option>
+                  <option value="Pós">Pós (Mitigação / Governança)</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filterFaixa">
+                  <i data-lucide="layers"></i>
+                  Faixa de Classificação
+                </label>
+                <select id="filterFaixa">
+                  <option value="Todas">Todas as faixas</option>
+                  <option value="Prioridade máxima">Prioridade máxima</option>
+                  <option value="Importância média">Importância média</option>
+                  <option value="Menor prioridade">Menor prioridade</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filterEixo">
+                  <i data-lucide="compass"></i>
+                  Eixo ESG / Dimensão
+                </label>
+                <select id="filterEixo">
+                  <option value="Todos">Todos os eixos</option>
+                  <option value="Ambiental">Ambiental</option>
+                  <option value="Social">Social</option>
+                  <option value="Governança">Governança</option>
+                  <option value="Financeiro">Financeiro</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filterPeriodo">
+                  <i data-lucide="calendar-range"></i>
+                  Período / Marco
+                </label>
+                <select id="filterPeriodo">
+                  <option value="Todos">Todos os marcos</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grid Superior: 4 Cartões de KPI -->
+        <section class="kpi-section" aria-label="Indicadores-chave de desempenho">
+          <div class="kpi-grid">
+            <!-- KPI 1 -->
+            <article class="kpi-card kpi-emerald">
+              <div class="kpi-top">
+                <span class="kpi-label">KPI 1 • Maior Nota de Materialidade</span>
+                <span class="kpi-icon"><i data-lucide="award"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi1Value">5.00</strong>
+                <span class="kpi-unit">/ 5.00</span>
+              </div>
+              <p class="kpi-detail" id="kpi1Detail">Reparação e gestão de riscos em Maceió</p>
+              <div class="kpi-footer">
+                <span class="badge badge-priority" id="kpi1Badge">Prioridade máxima</span>
+              </div>
+            </article>
+
+            <!-- KPI 2 -->
+            <article class="kpi-card kpi-teal">
+              <div class="kpi-top">
+                <span class="kpi-label">KPI 2 • Temas de Prioridade Máxima</span>
+                <span class="kpi-icon"><i data-lucide="target"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpi2Value">5 de 12</strong>
+                <span class="kpi-unit" id="kpi2Pct">(41.7%)</span>
+              </div>
+              <p class="kpi-detail" id="kpi2Detail">Concentração crítica na matriz de materialidade</p>
+              <div class="kpi-footer">
+                <span class="badge badge-neutral" id="kpi2Badge">Matriz 12 temas ESG</span>
+              </div>
+            </article>
+
+            <!-- KPI 3 -->
+            <article class="kpi-card kpi-comparison">
+              <div class="kpi-top">
+                <span class="kpi-label">KPI 3 • Alavancagem Financeira (2025 vs. Jun/2026)</span>
+                <span class="kpi-icon"><i data-lucide="trending-down"></i></span>
+              </div>
+              <div class="kpi-value-row kpi-split-values">
+                <div class="split-item">
+                  <span class="split-tag tag-antes">Antes (Fim 2025)</span>
+                  <strong class="kpi-value text-antes" id="kpi3Antes">14.74x</strong>
+                </div>
+                <span class="split-arrow" aria-hidden="true">→</span>
+                <div class="split-item">
+                  <span class="split-tag tag-pos">Pós (Jun/2026)</span>
+                  <strong class="kpi-value text-pos" id="kpi3Pos">6.74x</strong>
+                </div>
+              </div>
+              <p class="kpi-detail" id="kpi3Detail">Desalavancagem registrada de -8.00x (-54.3%)</p>
+              <div class="kpi-footer">
+                <span class="badge badge-pos" id="kpi3Badge">Evolução Pós Solução</span>
+              </div>
+            </article>
+
+            <!-- KPI 4 -->
+            <article class="kpi-card kpi-climate">
+              <div class="kpi-top">
+                <span class="kpi-label">KPI 4 • Metas Climáticas e ODS</span>
+                <span class="kpi-icon"><i data-lucide="globe-2"></i></span>
+              </div>
+              <div class="kpi-value-row kpi-climate-row">
+                <div class="climate-metric">
+                  <strong class="kpi-value" id="kpi4Ods">49%</strong>
+                  <span class="kpi-unit">ODS até 2025</span>
+                </div>
+                <div class="climate-divider" aria-hidden="true"></div>
+                <div class="climate-metric">
+                  <strong class="kpi-value text-pos" id="kpi4Emissoes">&gt; 66.7%</strong>
+                  <span class="kpi-unit">Meta -15% (2030)</span>
+                </div>
+              </div>
+              <p class="kpi-detail" id="kpi4Detail">Mais de dois terços da meta de escopos 1 e 2 relatados</p>
+              <div class="kpi-footer">
+                <span class="badge badge-pos" id="kpi4Badge">Escopos 1 e 2 até 2030</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Grid Intermediário: 4 Gráficos Interativos -->
+        <section class="charts-section" aria-label="Visualizações gráficas interativas">
+          <div class="charts-grid">
+            <!-- Gráfico 1 -->
+            <article class="chart-card">
+              <header class="chart-header">
+                <div>
+                  <span class="chart-kicker">Gráfico 1 • Matriz de Materialidade ESG</span>
+                  <h2>Ranking por Nota Média e Faixa de Prioridade</h2>
+                </div>
+                <div class="chart-legend-inline" aria-label="Legenda de faixas">
+                  <span class="dot-legend"><i class="dot dot-max"></i>Prioridade máx.</span>
+                  <span class="dot-legend"><i class="dot dot-med"></i>Importância méd.</span>
+                  <span class="dot-legend"><i class="dot dot-min"></i>Menor prior.</span>
+                </div>
+              </header>
+              <div class="chart-body chart-tall">
+                <canvas id="chartMaterialidade" aria-label="Gráfico de barras horizontais da Matriz de Materialidade ESG"></canvas>
+              </div>
+            </article>
+
+            <!-- Gráfico 2 -->
+            <article class="chart-card">
+              <header class="chart-header">
+                <div>
+                  <span class="chart-kicker">Gráfico 2 • Comparativo Direto de Solução</span>
+                  <h2>Cenário Antes vs. Pós Solução por Indicador</h2>
+                </div>
+                <div class="chart-legend-inline" aria-label="Legenda Antes e Pós">
+                  <span class="dot-legend"><i class="dot dot-antes"></i>Antes (Passivo/Risco)</span>
+                  <span class="dot-legend"><i class="dot dot-pos"></i>Pós (Mitigação/ESG)</span>
+                </div>
+              </header>
+              <div class="chart-body chart-tall">
+                <canvas id="chartComparativo" aria-label="Gráfico de barras agrupadas comparando Antes vs. Pós Solução"></canvas>
+              </div>
+            </article>
+
+            <!-- Gráfico 3 -->
+            <article class="chart-card">
+              <header class="chart-header">
+                <div>
+                  <span class="chart-kicker">Gráfico 3 • Trajetória Financeira e Climática</span>
+                  <h2>Evolução de Marcos: Resultado (R$ bi) e Alavancagem (x)</h2>
+                </div>
+                <span class="chart-pill">Marcos 2020 – Jun/2026</span>
+              </header>
+              <div class="chart-body">
+                <canvas id="chartEvolucao" aria-label="Gráfico de linha e área da evolução financeira e de alavancagem"></canvas>
+              </div>
+            </article>
+
+            <!-- Gráfico 4 -->
+            <article class="chart-card">
+              <header class="chart-header">
+                <div>
+                  <span class="chart-kicker">Gráfico 4 • Composição Estrutural</span>
+                  <h2 id="chart4Title">Distribuição por Faixa de Classificação</h2>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Agrupamento do gráfico de rosca">
+                  <button type="button" class="seg-btn active" data-doughnut-mode="faixa_classificacao">Faixa</button>
+                  <button type="button" class="seg-btn" data-doughnut-mode="eixo_esg">Eixo ESG</button>
+                </div>
+              </header>
+              <div class="chart-body chart-doughnut-wrap">
+                <canvas id="chartDistribuicao" aria-label="Gráfico de rosca da distribuição dos temas ESG"></canvas>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- ABA 2: Guia de Indicadores e Funções -->
+      <div id="panelGuia" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnGuia">
+        <section class="guide-section" aria-label="Explicação dos indicadores ESG e suas funções">
+          <header class="guide-intro-card">
+            <div>
+              <span class="chart-kicker">Metodologia IMARA • Braskem &amp; Referência ProVerde</span>
+              <h2>Dicionário Executivo dos Indicadores e Funções Analíticas</h2>
+              <p>
+                Esta seção explica o significado, a função gerencial e a leitura comparativa (<strong>Antes</strong> vs. <strong>Pós Solução</strong>) de cada KPI e métrica exibida nos gráficos do painel.
+              </p>
+            </div>
+            <span class="guide-pill">
+              <i data-lucide="shield-check"></i>
+              Rastreabilidade &amp; Guardrails Anti-Greenwashing
+            </span>
+          </header>
+
+          <div class="guide-grid">
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-priority">KPI 1 • Gráfico 1</span>
+                <span class="guide-icon"><i data-lucide="award"></i></span>
+              </div>
+              <h3>Nota Média de Materialidade (<code>nota_media</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Ranquear a relevância estratégica de cada um dos 12 temas ESG na escala de <code>1.00</code> a <code>5.00</code>, orientando onde alocar governança, auditoria e capital prioritário.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Referência máxima:</strong> <code>5.00</code> em <em>Reparação e gestão de riscos em Maceió</em>.</li>
+                <li><strong>Leitura no gráfico:</strong> Barras horizontais ordenadas da maior para a menor criticidade.</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-amber">KPI 2 • Gráfico 4</span>
+                <span class="guide-icon"><i data-lucide="target"></i></span>
+              </div>
+              <h3>Faixa de Classificação (<code>faixa_classificacao</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Segmentar os temas em três níveis de urgência (<em>Prioridade máxima</em>, <em>Importância média</em> e <em>Menor prioridade</em>) para evitar dispersão de esforços.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Concentração crítica:</strong> <code>5 de 12 temas</code> (<code>41.7%</code>) concentram o risco central da matriz.</li>
+                <li><strong>Governança:</strong> Garante foco executivo nas frentes de maior impacto socioambiental e financeiro.</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-pos">KPI 3 • Gráficos 2 e 3</span>
+                <span class="guide-icon"><i data-lucide="trending-down"></i></span>
+              </div>
+              <h3>Alavancagem Financeira (<code>alavancagem_x</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Medir a razão entre endividamento líquido e geração operacional (em múltiplos <code>x</code>), evidenciando o risco financeiro no cenário de crise e a recuperação pós-mitigação.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Antes (Fim 2025):</strong> <code>14.74x</code> — pressão aguda por passivos e risco financeiro.</li>
+                <li><strong>Pós (Jun/2026):</strong> <code>6.74x</code> — desalavancagem registrada de <code>-8.00x</code> (<code>-54.3%</code>).</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-priority">Gráfico 3 • Financeiro</span>
+                <span class="guide-icon"><i data-lucide="wallet"></i></span>
+              </div>
+              <h3>Resultado Líquido (<code>prejuizo_liquido_bi</code> / <code>lucro_bi</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Capturar o impacto direto dos passivos ambientais e operacionais sobre o resultado líquido em bilhões de reais (<code>R$ bi</code>) ao longo dos marcos históricos.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Marco 2025:</strong> Prejuízo líquido registrado de <code>R$ 9.88 bi</code> sob cenário de vulnerabilidade.</li>
+                <li><strong>Suporte a uploads:</strong> Bases CSV/JSON com a coluna <code>lucro_bi</code> passam a plotar automaticamente a curva de lucro líquido.</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-pos">KPI 4 • Gráfico 2</span>
+                <span class="guide-icon"><i data-lucide="globe-2"></i></span>
+              </div>
+              <h3>Progresso em ODS (<code>ods_cumpridos_pct</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Avaliar o grau de aderência e cumprimento dos Objetivos de Desenvolvimento Sustentável (ODS) da ONU integrados à estratégia corporativa e à referência ProVerde.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Marco até 2025:</strong> <code>49%</code> dos ODS cumpridos com rastreabilidade consolidada.</li>
+                <li><strong>Comparativo Antes/Pós:</strong> Substitui relatórios dispersos de 2020 por evidências auditáveis.</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-pos">KPI 4 • Gráfico 2</span>
+                <span class="guide-icon"><i data-lucide="cloud-rain-wind"></i></span>
+              </div>
+              <h3>Redução de Emissões GEE (<code>reducao_emissoes_pct</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Monitorar a execução da meta climática de longo prazo para redução de gases de efeito estufa nos escopos 1 e 2 até o horizonte de 2030.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Meta oficial:</strong> Redução de <code>15%</code> nas emissões de escopos 1 e 2 até <code>2030</code>.</li>
+                <li><strong>Progresso Pós:</strong> Mais de dois terços (<code>&gt; 66.7%</code>) da meta já relatados.</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-neutral">Arquitetura IMARA</span>
+                <span class="guide-icon"><i data-lucide="cpu"></i></span>
+              </div>
+              <h3>Cenário Antes vs. Pós Solução (<code>cenario</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Contrastar o estado pré-solução (matriz de referência de 2020, relatórios fragmentados e alta exposição) com a arquitetura IMARA pós-solução.
+              </p>
+              <ul class="guide-points">
+                <li><strong>Antes:</strong> Passivos críticos, dispersão documental e vulnerabilidade a inconsistências.</li>
+                <li><strong>Pós:</strong> Uso de <strong>RAG</strong> (busca em evidências) e <strong>guardrails anti-greenwashing</strong>.</li>
+              </ul>
+            </article>
+
+            <article class="guide-card">
+              <div class="guide-card-head">
+                <span class="guide-badge badge-amber">Governança &amp; Estrutura</span>
+                <span class="guide-icon"><i data-lucide="compass"></i></span>
+              </div>
+              <h3>Eixos ESG e Grupos Responsáveis (<code>eixo_esg</code> / <code>GP1–GP5</code>)</h3>
+              <p class="guide-function">
+                <strong>Função:</strong> Vincular cada tema material às quatro dimensões analíticas (<em>Ambiental</em>, <em>Social</em>, <em>Governança</em> e <em>Financeiro</em>) e aos grupos executores (<code>GP1</code> a <code>GP5</code>).
+              </p>
+              <ul class="guide-points">
+                <li><strong>Filtros cruzados:</strong> Permitem isolar a performance por eixo, faixa de prioridade e marco temporal.</li>
+                <li><strong>Atualização local:</strong> O botão <em>Importar CSV / JSON</em> recalcula todos os KPIs e gráficos mantendo a semântica do schema.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
