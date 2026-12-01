@@ -1211,24 +1211,9 @@ function renderChart4Distribuicao(filtered, palette) {
 // Escala: 0–100 (índice de visibilidade normalizado)
 // ============================================================================
 const VISIBILITY_DATA = {
-  // Marcos: 2020 → 2027 (pós IMARA)
-  // Jul/2025 = entrada da IMARA (antes da subida positiva)
-  // Negativa: pico na crise → declínio após IMARA
-  // Positiva: baixa antes da IMARA → crescimento acelerado até 2027
-  labels: [
-    '2020',
-    '2021',
-    '2022',
-    '2023',
-    '2024',
-    'Jan/2025 (Crise)',
-    'Jul/2025 (Entrada IMARA)',
-    'Dez/2025',
-    'Jun/2026',
-    '2027 (Pós IMARA)'
-  ],
-  negativa: [72, 80, 85, 76, 70, 95, 90, 65, 42, 20],
-  positiva:  [10,  8,  9, 12, 18,  6,  8, 32, 62, 88]
+  labels: ['2020 (Início)', '2021', '2022', '2023', '2024', '2025 (Crise)', 'Jun/2026 (pós IMARA)'],
+  negativa: [72, 80, 85, 76, 70, 95, 38],
+  positiva:  [10,  8,  9, 12, 18,  5, 74]
 };
 
 /** Gráfico 5: Linha — Visibilidade Negativa vs. Positiva pós IMARA */
