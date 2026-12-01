@@ -29,8 +29,8 @@
     <header class="topbar" role="banner">
       <div class="topbar-inner">
         <div class="brand-block">
-          <div class="brand-badge" aria-hidden="true">
-            <i data-lucide="leaf"></i>
+          <div class="brand-logo-wrap" aria-label="Logo IMARA">
+            <img src="logo-imara.png" alt="IMARA — Nascida para ser forte. Feita para transformar." class="brand-logo-img" />
           </div>
           <div class="brand-text">
             <div class="brand-eyebrow">
@@ -364,6 +364,25 @@
             </article>
           </div>
         </section>
+
+        <!-- Gráfico 5: Linha — Visibilidade Negativa vs. Positiva pós IMARA -->
+        <section class="charts-section charts-section--single" aria-label="Visibilidade do incidente: negativa vs. positiva pós IMARA">
+          <article class="chart-card chart-card--wide">
+            <header class="chart-header">
+              <div>
+                <span class="chart-kicker">Gráfico 5 • Reputação e Visibilidade do Incidente</span>
+                <h2>Visibilidade Negativa (Antes) vs. Visibilidade Positiva (Pós IMARA)</h2>
+              </div>
+              <div class="chart-legend-inline" aria-label="Legenda de visibilidade">
+                <span class="dot-legend"><i class="dot dot-antes"></i>Visibilidade Negativa (crise / passivo)</span>
+                <span class="dot-legend"><i class="dot dot-pos"></i>Visibilidade Positiva (pós IMARA)</span>
+              </div>
+            </header>
+            <div class="chart-body chart-body--visibility">
+              <canvas id="chartVisibilidade" aria-label="Gráfico de linhas comparando visibilidade negativa antes e visibilidade positiva após implementação da solução IMARA"></canvas>
+            </div>
+          </article>
+        </section>
       </div>
 
       <!-- ABA 2: Guia de Indicadores e Funções -->
@@ -504,6 +523,62 @@
               </ul>
             </article>
           </div>
+
+          <!-- Card Gráfico 5: Visibilidade — largura total -->
+          <article class="guide-card guide-card--wide guide-card--highlight">
+            <div class="guide-card-head">
+              <span class="guide-badge badge-pos">Gráfico 5 • Novo</span>
+              <span class="guide-icon"><i data-lucide="eye"></i></span>
+            </div>
+            <h3>Visibilidade do Incidente: Negativa (Antes) vs. Positiva Pós IMARA</h3>
+            <p class="guide-function">
+              <strong>Função:</strong> Demonstrar, ao longo do tempo (2020–2027), como a exposição negativa gerada pelo incidente de Maceió
+              foi progressivamente substituída por visibilidade positiva após a entrada da solução IMARA em <strong>julho de 2025</strong>
+              — com governança ESG rastreável, guardrails anti-greenwashing e alinhamento a ODS e ProVerde —
+              consolidando a recuperação reputacional plena até <strong>2027 (Pós IMARA)</strong>.
+            </p>
+
+            <div class="guide-vis-grid">
+              <div class="guide-vis-block guide-vis-block--neg">
+                <span class="guide-vis-label">
+                  <i data-lucide="trending-up"></i>
+                  Visibilidade Negativa — Crise / Passivo
+                </span>
+                <ul class="guide-points">
+                  <li><strong>O que mede:</strong> Índice normalizado (0–100 pts) de exposição negativa na mídia, percepção pública adversa e pressão de stakeholders relacionadas ao incidente de subsolo em Maceió.</li>
+                  <li><strong>Pico de crise:</strong> <code>95 pts</code> em Jan/2025 — coincide com o prejuízo líquido de <code>R$ 9,88 bi</code> e alavancagem de <code>14,74x</code>.</li>
+                  <li><strong>Entrada IMARA (Jul/2025):</strong> Ainda em <code>90 pts</code> — a solução é ativada <em>antes</em> da recuperação reputacional. A inflexão começa nos meses seguintes.</li>
+                  <li><strong>Declínio contínuo:</strong> <code>65 pts</code> (Dez/2025) → <code>42 pts</code> (Jun/2026) → <code>20 pts</code> em 2027 (Pós IMARA).</li>
+                  <li><strong>Leitura no gráfico:</strong> Linha âmbar/marrom em queda sustentada — quanto menor, maior o controle reputacional entregue.</li>
+                </ul>
+              </div>
+
+              <div class="guide-vis-block guide-vis-block--pos">
+                <span class="guide-vis-label">
+                  <i data-lucide="trending-down"></i>
+                  Visibilidade Positiva — Governança IMARA (Pós)
+                </span>
+                <ul class="guide-points">
+                  <li><strong>O que mede:</strong> Índice normalizado (0–100 pts) de visibilidade positiva: cobertura favorável, engajamento de stakeholders, reconhecimento de ODS, certificações e validação ProVerde.</li>
+                  <li><strong>Entrada IMARA (Jul/2025):</strong> Apenas <code>8 pts</code> — a solução é implementada em cenário ainda negativo; a subida positiva é um efeito <em>consequente</em>, não imediato.</li>
+                  <li><strong>Aceleração:</strong> <code>32 pts</code> (Dez/2025) → <code>62 pts</code> (Jun/2026). RAG com evidências auditáveis e guardrails anti-greenwashing ampliam confiança de investidores e reguladores.</li>
+                  <li><strong>Pós IMARA — 2027:</strong> <code>88 pts</code> — capital reputacional pleno, com as curvas amplamente invertidas.</li>
+                  <li><strong>Leitura no gráfico:</strong> Linha verde/oliva em ascensão acelerada — quanto maior, maior o ativo reputacional acumulado.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="guide-vis-insight">
+              <i data-lucide="zap"></i>
+              <p>
+                <strong>Narrativa das três fases:</strong>
+                <strong>(1) Crise (2020–Jan/2025)</strong> — escalada da visibilidade negativa com pico de 95 pts.
+                <strong>(2) Transição (Jul/2025–Jun/2026)</strong> — entrada da IMARA marca o início da inflexão: negativa em queda, positiva em ascensão, cruzamento das curvas.
+                <strong>(3) Pós IMARA (2027)</strong> — consolidação plena: negativa em 20 pts, positiva em 88 pts, confirmando que a solução converteu um passivo reputacional em ativo estratégico de governança ESG.
+              </p>
+            </div>
+          </article>
+
         </section>
       </div>
     </main>

@@ -377,7 +377,8 @@ const state = {
     materialidade: null,
     comparativo: null,
     evolucao: null,
-    distribuicao: null
+    distribuicao: null,
+    visibilidade: null
   }
 };
 
@@ -834,6 +835,7 @@ function updateCharts(filtered) {
   renderChart2Comparativo(filtered, palette);
   renderChart3Evolucao(filtered, palette);
   renderChart4Distribuicao(filtered, palette);
+  renderChart5Visibilidade(palette);
 }
 
 /** Gráfico 1: Barra Horizontal — Ranking da Matriz de Materialidade ESG */
@@ -1202,8 +1204,115 @@ function renderChart4Distribuicao(filtered, palette) {
 }
 
 // ============================================================================
-// 8. NAVEGAÇÃO POR ABAS, ORQUESTRAÇÃO E EVENTOS
+// 8.1 DADOS ESTÁTICOS — VISIBILIDADE DO INCIDENTE
+// Eixo X: marcos temporais (antes → pós IMARA)
+// Negativa: cobertura negativa do incidente de Maceió na mídia / percepção pública
+// Positiva: visibilidade positiva gerada pela solução IMARA (governança, ODS, rastreabilidade)
+// Escala: 0–100 (índice de visibilidade normalizado)
 // ============================================================================
+const VISIBILITY_DATA = {
+  // Marcos: 2020 → 2027 (pós IMARA)
+  // Jul/2025 = entrada da IMARA (antes da subida positiva)
+  // Negativa: pico na crise → declínio após IMARA
+  // Positiva: baixa antes da IMARA → crescimento acelerado até 2027
+  labels: [
+    '2020',
+    '2021',
+    '2022',
+    '2023',
+    '2024',
+    'Jan/2025 (Crise)',
+    'Jul/2025 (Entrada IMARA)',
+    'Dez/2025',
+    'Jun/2026',
+    '2027 (Pós IMARA)'
+  ],
+  negativa: [72, 80, 85, 76, 70, 95, 90, 65, 42, 20],
+  positiva:  [10,  8,  9, 12, 18,  6,  8, 32, 62, 88]
+};
+
+/** Gráfico 5: Linha — Visibilidade Negativa vs. Positiva pós IMARA */
+function renderChart5Visibilidade(palette) {
+  const ctx = document.getElementById('chartVisibilidade').getContext('2d');
+  if (state.charts.visibilidade) state.charts.visibilidade.destroy();
+
+  const isDark = state.theme === 'dark';
+
+  state.charts.visibilidade = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: VISIBILITY_DATA.labels,
+      datasets: [
+        {
+          label: 'Visibilidade Negativa — Crise / Passivo (Antes)',
+          data: VISIBILITY_DATA.negativa,
+          borderColor: isDark ? '#eedb98' : '#5d463c',
+          backgroundColor: isDark ? 'rgba(238,219,152,0.15)' : 'rgba(93,70,60,0.12)',
+          borderWidth: 2.5,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          pointBackgroundColor: isDark ? '#eedb98' : '#5d463c',
+          fill: true,
+          tension: 0.38,
+          spanGaps: true
+        },
+        {
+          label: 'Visibilidade Positiva — Governança IMARA (Pós)',
+          data: VISIBILITY_DATA.positiva,
+          borderColor: isDark ? '#9ba063' : '#17513a',
+          backgroundColor: isDark ? 'rgba(155,160,99,0.18)' : 'rgba(23,81,58,0.12)',
+          borderWidth: 2.5,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          pointBackgroundColor: isDark ? '#9ba063' : '#17513a',
+          fill: true,
+          tension: 0.38,
+          spanGaps: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { padding: 18, usePointStyle: true, pointStyleWidth: 14 }
+        },
+        tooltip: {
+          backgroundColor: palette.tooltipBg,
+          titleColor: palette.titleColor,
+          bodyColor: palette.textColor,
+          borderColor: palette.tooltipBorder,
+          borderWidth: 1,
+          padding: 14,
+          callbacks: {
+            label: (ctxItem) => `${ctxItem.dataset.label}: ${ctxItem.parsed.y} pts`
+          }
+        },
+        annotation: undefined
+      },
+      scales: {
+        x: {
+          grid: { color: palette.gridColor },
+          title: { display: true, text: 'Período / Marco Temporal' }
+        },
+        y: {
+          min: 0,
+          max: 100,
+          grid: { color: palette.gridColor },
+          title: { display: true, text: 'Índice de Visibilidade (0 – 100)' },
+          ticks: {
+            callback: (val) => `${val} pts`
+          }
+        }
+      }
+    }
+  });
+}
+
+
 function switchTab(tabName) {
   state.activeTab = tabName;
   const isPainel = tabName === 'painel';
